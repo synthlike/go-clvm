@@ -1,0 +1,788 @@
+[
+ {
+  "prg": "(/ (q . 10) (q . -3))",
+  "args": "()",
+  "flags": [],
+  "result": "-4",
+  "cost": 1047,
+  "err": ""
+ },
+ {
+  "prg": "(/ (q . -10) (q . 3))",
+  "args": "()",
+  "flags": [],
+  "result": "-4",
+  "cost": 1047,
+  "err": ""
+ },
+ {
+  "prg": "(/ (q . -1) (q . 2))",
+  "args": "()",
+  "flags": [],
+  "result": "-1",
+  "cost": 1047,
+  "err": ""
+ },
+ {
+  "prg": "(a (q 2 2 (c 2 (c 5 (c 11 ())))) (c (q 2 (i (= 11 ()) (q 1 . 1) (q 16 5 (a 2 (c 2 (c 5 (c (- 11 (q . 1)) ())))))) 1) 1))",
+  "args": "(5033 1000)",
+  "flags": [],
+  "result": "0x4ccc29",
+  "cost": 2546283,
+  "err": ""
+ },
+ {
+  "prg": "(= (point_add (pubkey_for_exp (q . -2)) (pubkey_for_exp (q . 5))) (pubkey_for_exp (q . 3)))",
+  "args": "()",
+  "flags": [],
+  "result": "1",
+  "cost": 6768556,
+  "err": ""
+ },
+ {
+  "prg": "(= (point_add (pubkey_for_exp (q . 2)) (pubkey_for_exp (q . 3))) (pubkey_for_exp (q . 5)))",
+  "args": "()",
+  "flags": [],
+  "result": "1",
+  "cost": 6768556,
+  "err": ""
+ },
+ {
+  "prg": "(point_add (pubkey_for_exp (q . 1)) (pubkey_for_exp (q . 2)))",
+  "args": "()",
+  "flags": [],
+  "result": "0x89ece308f9d1f0131765212deca99697b112d61f9be9a5f1f3780a51335b3ff981747a0b2ca2179b96d2c0c9024e5224",
+  "cost": 5442073,
+  "err": ""
+ },
+ {
+  "prg": "(f (f (q . ((100 200 300) 400 500))))",
+  "args": "()",
+  "flags": [],
+  "result": "0x64",
+  "cost": 82,
+  "err": ""
+ },
+ {
+  "prg": "(= (f 1) (+ (f (r 1)) (f (r (r 1)))))",
+  "args": "(7 3 3)",
+  "flags": [],
+  "result": "()",
+  "cost": 1194,
+  "err": ""
+ },
+ {
+  "prg": "(= (f 1) (+ (f (r 1)) (f (r (r 1)))))",
+  "args": "(7 3 4)",
+  "flags": [],
+  "result": "1",
+  "cost": 1194,
+  "err": ""
+ },
+ {
+  "prg": "(i (f (r (r 1))) (f 1) (f (r 1)))",
+  "args": "(200 300 400)",
+  "flags": [],
+  "result": "0x00c8",
+  "cost": 352,
+  "err": ""
+ },
+ {
+  "prg": "(i (f (r (r 1))) (f 1) (f (r 1)))",
+  "args": "(200 300 1)",
+  "flags": [],
+  "result": "0x00c8",
+  "cost": 352,
+  "err": ""
+ },
+ {
+  "prg": "(r (r (q . ((100 200 300) 400 500))))",
+  "args": "()",
+  "flags": [],
+  "result": "(500)",
+  "cost": 82,
+  "err": ""
+ },
+ {
+  "prg": "(* (q . 10000000000000000000000000000000000) (q . 10000000000000000000000000000000) (q . 100000000000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000) (q . 1000000000000000000000000000000))",
+  "args": "()",
+  "flags": [],
+  "result": "0x04261a5c969abab851babdb4f178e63bf2ed3879fc13a4c75622d73c909440a4763849b52e49cd2522500f555f6a3131775f93ddcf24eda7a1dbdf828a033626da873caaaa880a9121f4c44a157973f60443dc53bc99ac12d5bd5fa20a88320ae2ccb8e1b5e792cbf0d001bb0fbd7765d3936e412e2fc8f1267833237237fcb638dda0a7aa674680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "cost": 24255,
+  "err": ""
+ },
+ {
+  "prg": "(a (q 0x0fffffffff) (q ()))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 0,
+  "err": "invalid operator"
+ },
+ {
+  "prg": "(a (q . 0) (q . 1) (q . 2))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 0,
+  "err": "InvalidOperatorArg: apply takes exactly 2 argument(s)"
+ },
+ {
+  "prg": "(a (q 0x00ffffffffffffffffffff00) (q ()))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 0,
+  "err": "invalid operator"
+ },
+ {
+  "prg": "(a (q . 1))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 0,
+  "err": "InvalidOperatorArg: apply takes exactly 2 argument(s)"
+ },
+ {
+  "prg": "(a (q . 1) (q . (100 200)))",
+  "args": "()",
+  "flags": [],
+  "result": "(100 200)",
+  "cost": 175,
+  "err": ""
+ },
+ {
+  "prg": "(a (q . (+ 2 5)) (q . (20 30)))",
+  "args": "()",
+  "flags": [],
+  "result": "50",
+  "cost": 987,
+  "err": ""
+ },
+ {
+  "prg": "((c (q . (+ (q . 50) 1)) (q . 500)))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 0,
+  "err": "InvalidOperatorArg: in the ((X)...) syntax, the inner list takes exactly 1 argument(s)"
+ },
+ {
+  "prg": "((#c) (q . 3) (q . 4))",
+  "args": "()",
+  "flags": [],
+  "result": "((1 . 3) 1 . 4)",
+  "cost": 140,
+  "err": ""
+ },
+ {
+  "prg": "((#+) 1 2 3)",
+  "args": "()",
+  "flags": [],
+  "result": "6",
+  "cost": 1168,
+  "err": ""
+ },
+ {
+  "prg": "(a (q . 2) (q . (3 4 5)))",
+  "args": "()",
+  "flags": [],
+  "result": "3",
+  "cost": 179,
+  "err": ""
+ },
+ {
+  "prg": "0",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "()",
+  "cost": 44,
+  "err": ""
+ },
+ {
+  "prg": "1",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "(((8 . 12) 10 . 14) (9 . 13) 11 . 15)",
+  "cost": 44,
+  "err": ""
+ },
+ {
+  "prg": "2",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "((8 . 12) 10 . 14)",
+  "cost": 48,
+  "err": ""
+ },
+ {
+  "prg": "3",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "((9 . 13) 11 . 15)",
+  "cost": 48,
+  "err": ""
+ },
+ {
+  "prg": "4",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "(8 . 12)",
+  "cost": 52,
+  "err": ""
+ },
+ {
+  "prg": "5",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "(9 . 13)",
+  "cost": 52,
+  "err": ""
+ },
+ {
+  "prg": "6",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "(10 . 14)",
+  "cost": 52,
+  "err": ""
+ },
+ {
+  "prg": "7",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "(11 . 15)",
+  "cost": 52,
+  "err": ""
+ },
+ {
+  "prg": "8",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "8",
+  "cost": 56,
+  "err": ""
+ },
+ {
+  "prg": "9",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "9",
+  "cost": 56,
+  "err": ""
+ },
+ {
+  "prg": "10",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "10",
+  "cost": 56,
+  "err": ""
+ },
+ {
+  "prg": "11",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "11",
+  "cost": 56,
+  "err": ""
+ },
+ {
+  "prg": "12",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "12",
+  "cost": 56,
+  "err": ""
+ },
+ {
+  "prg": "13",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "13",
+  "cost": 56,
+  "err": ""
+ },
+ {
+  "prg": "14",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "14",
+  "cost": 56,
+  "err": ""
+ },
+ {
+  "prg": "15",
+  "args": "(((8 . 12) . (10 . 14)) . ((9 . 13) . (11 . 15)))",
+  "flags": [],
+  "result": "15",
+  "cost": 56,
+  "err": ""
+ },
+ {
+  "prg": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+  "args": "(((0x1337 . (0x1337 . (42 . 0x1337))) . 0x1337) . 0x1337)",
+  "flags": [],
+  "result": "(((0x1337 . (0x1337 . (42 . 0x1337))) . 0x1337) . 0x1337)",
+  "cost": 536,
+  "err": ""
+ },
+ {
+  "prg": "0x0000C8C141AB3121E776",
+  "args": "((0x1337 . (0x1337 . ((0x1337 . (0x1337 . (0x1337 . ((0x1337 . (0x1337 . (0x1337 . (((0x1337 . (0x1337 . (0x1337 . (0x1337 . (((((0x1337 . (((0x1337 . ((((0x1337 . (0x1337 . (((0x1337 . (0x1337 . ((0x1337 . ((0x1337 . ((0x1337 . (0x1337 . ((((((0x1337 . ((0x1337 . ((((((0x1337 . (0x1337 . ((((0x1337 . (((0x1337 . 42) . 0x1337) . 0x1337)) . 0x1337) . 0x1337) . 0x1337))) . 0x1337) . 0x1337) . 0x1337) . 0x1337) . 0x1337)) . 0x1337)) . 0x1337) . 0x1337) . 0x1337) . 0x1337) . 0x1337))) . 0x1337)) . 0x1337)) . 0x1337))) . 0x1337) . 0x1337))) . 0x1337) . 0x1337) . 0x1337)) . 0x1337) . 0x1337)) . 0x1337) . 0x1337) . 0x1337) . 0x1337))))) . 0x1337) . 0x1337)))) . 0x1337)))) . 0x1337))) . 0x1337)",
+  "flags": [],
+  "result": "42",
+  "cost": 304,
+  "err": ""
+ },
+ {
+  "prg": "7708975405620101644641102810267383005",
+  "args": "(0x1337 . ((0x1337 . (0x1337 . (0x1337 . ((0x1337 . (0x1337 . (((0x1337 . ((0x1337 . (0x1337 . (0x1337 . (0x1337 . (0x1337 . ((0x1337 . (0x1337 . ((0x1337 . (((0x1337 . (0x1337 . (0x1337 . ((0x1337 . (((0x1337 . (((0x1337 . (0x1337 . (0x1337 . (0x1337 . ((0x1337 . ((0x1337 . (((((0x1337 . ((0x1337 . ((0x1337 . (0x1337 . (0x1337 . (((0x1337 . (0x1337 . ((0x1337 . (0x1337 . ((((0x1337 . (0x1337 . (0x1337 . (0x1337 . (((((0x1337 . (0x1337 . (0x1337 . (0x1337 . (0x1337 . (((((0x1337 . (((((0x1337 . ((0x1337 . (0x1337 . ((((0x1337 . ((((0x1337 . ((0x1337 . ((0x1337 . ((0x1337 . (0x1337 . (0x1337 . ((((0x1337 . (0x1337 . ((0x1337 . (((0x1337 . (0x1337 . (((0x1337 . (0x1337 . (0x1337 . (42 . 0x1337)))) . 0x1337) . 0x1337))) . 0x1337) . 0x1337)) . 0x1337))) . 0x1337) . 0x1337) . 0x1337)))) . 0x1337)) . 0x1337)) . 0x1337)) . 0x1337) . 0x1337) . 0x1337)) . 0x1337) . 0x1337) . 0x1337))) . 0x1337)) . 0x1337) . 0x1337) . 0x1337) . 0x1337)) . 0x1337) . 0x1337) . 0x1337) . 0x1337)))))) . 0x1337) . 0x1337) . 0x1337) . 0x1337))))) . 0x1337) . 0x1337) . 0x1337))) . 0x1337))) . 0x1337) . 0x1337)))) . 0x1337)) . 0x1337)) . 0x1337) . 0x1337) . 0x1337) . 0x1337)) . 0x1337)) . 0x1337))))) . 0x1337) . 0x1337)) . 0x1337) . 0x1337)) . 0x1337)))) . 0x1337) . 0x1337)) . 0x1337))) . 0x1337)))))) . 0x1337)) . 0x1337) . 0x1337))) . 0x1337)))) . 0x1337))",
+  "flags": [],
+  "result": "42",
+  "cost": 532,
+  "err": ""
+ },
+ {
+  "prg": "1",
+  "args": "1",
+  "flags": [],
+  "result": "1",
+  "cost": 44,
+  "err": ""
+ },
+ {
+  "prg": "(> 3 3)",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 0,
+  "err": "path into atom"
+ },
+ {
+  "prg": "(softfork (q . 979))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 979))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 1000,
+  "err": "InvalidOperatorArg: softfork takes exactly 4 argument(s)"
+ },
+ {
+  "prg": "(softfork (q . 959) (q . 9))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 959) (q . 9))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 1000,
+  "err": "InvalidOperatorArg: softfork takes exactly 4 argument(s)"
+ },
+ {
+  "prg": "(softfork (q . 939) (q . 9) (q x))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 939) (q . 9) (q x))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 1000,
+  "err": "InvalidOperatorArg: softfork takes exactly 4 argument(s)"
+ },
+ {
+  "prg": "(softfork (q . 919) (q . 9) (q x) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 0x00000397) (q . 9) (q x) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 919) (q . 9) (q x) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 1000,
+  "err": "unknown softfork extension"
+ },
+ {
+  "prg": "(softfork (q . 919) (q . 0x00ffffffff) (q x) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 919) (q . 0x00ffffffff) (q x) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 1000,
+  "err": "unknown softfork extension"
+ },
+ {
+  "prg": "(softfork (q . 919) (q . -1) (q x) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 919) (q . -1) (q x) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 1000,
+  "err": "InvalidOperatorArg: softfork requires positive int arg"
+ },
+ {
+  "prg": "(softfork (q . 919) (q . 0x0100000000) (q x) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 919) (q . 0x0100000000) (q x) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 1000,
+  "err": "InvalidOperatorArg: softfork requires u32 arg (with no leading zeros)"
+ },
+ {
+  "prg": "(softfork (q . 919) (q 1 2 3) (q x) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 919) (q 1 2 3) (q x) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 1000,
+  "err": "InvalidOperatorArg: Requires Int Argument: softfork"
+ },
+ {
+  "prg": "(softfork (q . 1000))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 1000,
+  "err": "cost exceeded or below zero"
+ },
+ {
+  "prg": "(softfork)",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 0,
+  "err": "InvalidOperatorArg: first of non-cons"
+ },
+ {
+  "prg": "(softfork (q . 0))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 1000,
+  "err": "cost exceeded or below zero"
+ },
+ {
+  "prg": "(softfork (q . -1))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 1000,
+  "err": "InvalidOperatorArg: softfork requires positive int arg"
+ },
+ {
+  "prg": "(softfork (q 1 2 3))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 1000,
+  "err": "InvalidOperatorArg: Requires Int Argument: softfork"
+ },
+ {
+  "prg": "(softfork (q . 160) (q . 0) (q . (q . 42)) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 241,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 159) (q . 0) (q . (q . 42)) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 241,
+  "err": "cost exceeded or below zero"
+ },
+ {
+  "prg": "(softfork (q . 161) (q . 0) (q . (q . 42)) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 10000,
+  "err": "softfork specified cost mismatch"
+ },
+ {
+  "prg": "(softfork (q . 919) (q . 9) (q x) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NEW_COST_MODEL"
+  ],
+  "result": "()",
+  "cost": 1000,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 919) (q . 9) (q x) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NEW_COST_MODEL",
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 1000,
+  "err": "unknown softfork extension"
+ },
+ {
+  "prg": "(softfork (q . 100) (q . 0) (q . (q . 42)) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NEW_COST_MODEL"
+  ],
+  "result": "()",
+  "cost": 601,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 100) (q . 1) (q . (q . 42)) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NEW_COST_MODEL"
+  ],
+  "result": "()",
+  "cost": 601,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 161) (q . 2) (q . (q . 42)) (q . ()))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 10000,
+  "err": "unknown softfork extension"
+ },
+ {
+  "prg": "(softfork (q . 1432) (q . 1) (q a (i (= (coinid (q . 0x1234500000000000000000000000000000000000000000000000000000000000) (q . 0x6789abcdef000000000000000000000000000000000000000000000000000000) (q . 123456789)) (q . 0x69bfe81b052bfc6bd7f3fb9167fec61793175b897c16a35827f947d5cc98e4bc)) (q . 0) (q x)) (q . ())) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1513,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 1134) (q . 1) (q a (i (= (keccak256 (q . \"foobar\")) (q . 0x38d18acb67d25c8bb9942764b62f18e17054f66a817bd4295423adf9ed98873e)) (q . 0) (q x)) (q . ())) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1215,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 1134) (q . 1) (q a (i (= (keccak256 (q . \"foobar\")) (q . 0x58d18acb67d25c8bb9942764b62f18e17054f66a817bd4295423adf9ed98873e)) (q . 0) (q x)) (q . ())) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 1215,
+  "err": "clvm raise"
+ },
+ {
+  "prg": "(a (i (= (keccak256 (q . \"foobar\")) (q . 0x38d18acb67d25c8bb9942764b62f18e17054f66a817bd4295423adf9ed98873e)) (q . 0) (q x)) (q . ()))",
+  "args": "()",
+  "flags": [
+   "ENABLE_KECCAK_OPS_OUTSIDE_GUARD"
+  ],
+  "result": "()",
+  "cost": 994,
+  "err": ""
+ },
+ {
+  "prg": "(softfork (q . 1432) (q . 0) (q a (i (= (coinid (q . 0x1234500000000000000000000000000000000000000000000000000000000000) (q . 0x6789abcdef000000000000000000000000000000000000000000000000000000) (q . 123456789)) (q . 0x69bfe81b052bfc6bd7f3fb9167fec61793175b897c16a35827f947d5cc98e4bc)) (q x) (q . 0)) (q . ())) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 1513,
+  "err": "clvm raise"
+ },
+ {
+  "prg": "(softfork (q . 1432) (q . 0) (q a (i (= (coinid (q . 0x1234500000000000000000000000000000000000000000000000000000000000) (q . 0x6789abcdef000000000000000000000000000000000000000000000000000000) (q . 123456789)) (q . 0x69bfe81b052bfc6bd7f3fb9167fec61793175b897c16a35827f947d5cc98e4bc)) (q . 0) (q x)) (q . ())) (q . ()))",
+  "args": "()",
+  "flags": [],
+  "result": "()",
+  "cost": 1513,
+  "err": ""
+ },
+ {
+  "prg": "(coinid (q . 0x1234500000000000000000000000000000000000000000000000000000000000) (q . 0x6789abcdef000000000000000000000000000000000000000000000000000000) (q . 123456789))",
+  "args": "()",
+  "flags": [],
+  "result": "0x69bfe81b052bfc6bd7f3fb9167fec61793175b897c16a35827f947d5cc98e4bc",
+  "cost": 861,
+  "err": ""
+ },
+ {
+  "prg": "(coinid (q . 0x1234500000000000000000000000000000000000000000000000000000000000) (q . 0x6789abcdef000000000000000000000000000000000000000000000000000000) (q . 0x000123456789))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 861,
+  "err": "InvalidOperatorArg: CoinID Error: Invalid Amount: Amount has leading zeroes"
+ },
+ {
+  "prg": "(secp256k1_verify (q . 0x02888b0c110ef0b4962e3fc6929cbba7a8bb25b4b2c885f55c76365018c909b439) (q . 0x74c2941eb2ebe5aa4f2287a4c5e506a6290c045004058de97a7edf0122548668) (q . 0x1acb7a6e062e78ccd4237b12c22f02b5a8d9b33cb3ba13c35e88e036baa1cbca75253bb9a96ffc48b43196c69c2972d8f965b1baa4e52348d8081cde65e6c018))",
+  "args": "()",
+  "flags": [],
+  "result": "0",
+  "cost": 1300061,
+  "err": ""
+ },
+ {
+  "prg": "(secp256k1_verify (q . 0x02888b0c110ef0b4962e3fc6929cbba7a8bb25b4b2c885f55c76365018c909b439) (q . 0x74c2941eb2ebe5aa4f2287a4c5e506a6290c045004058de97a7edf0122548668) (q . 0x1acb7a6e062e78ccd4237b12c22f02b5a8d9b33cb3ba13c35e88e036baa1cbca75253bb9a96ffc48b43196c69c2972d8f965b1baa4e52348d8081cde65e6c019))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 0,
+  "err": "Secp256 Verify Error: failed"
+ },
+ {
+  "prg": "(secp256r1_verify (q . 0x0437a1674f3883b7171a11a20140eee014947b433723cf9f181a18fee4fcf96056103b3ff2318f00cca605e6f361d18ff0d2d6b817b1fa587e414f8bb1ab60d2b9) (q . 0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08) (q . 0xe8de121f4cceca12d97527cc957cca64a4bcfc685cffdee051b38ee81cb22d7e2c187fec82c731018ed2d56f08a4a5cbc40c5bfe9ae18c02295bb65e7f605ffc))",
+  "args": "()",
+  "flags": [],
+  "result": "0",
+  "cost": 1850061,
+  "err": ""
+ },
+ {
+  "prg": "(secp256r1_verify (q . 0x0437a1674f3883b7171a11a20140eee014947b433723cf9f181a18fee4fcf96056103b3ff2318f00cca605e6f361d18ff0d2d6b817b1fa587e414f8bb1ab60d2b9) (q . 0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08) (q . 0xe8de121f4cceca12d97527cc957cca64a4bcfc685cffdee051b38ee81cb22d7e2c187fec82c731018ed2d56f08a4a5cbc40c5bfe9ae18c02295bb65e7f605ffd))",
+  "args": "()",
+  "flags": [],
+  "result": null,
+  "cost": 0,
+  "err": "Secp256 Verify Error: failed"
+ },
+ {
+  "prg": "(secp256k1_verify_64 (q . 0x02888b0c110ef0b4962e3fc6929cbba7a8bb25b4b2c885f55c76365018c909b439) (q . 0x74c2941eb2ebe5aa4f2287a4c5e506a6290c045004058de97a7edf0122548668) (q . 0x1acb7a6e062e78ccd4237b12c22f02b5a8d9b33cb3ba13c35e88e036baa1cbca75253bb9a96ffc48b43196c69c2972d8f965b1baa4e52348d8081cde65e6c018))",
+  "args": "()",
+  "flags": [
+   "ENABLE_SECP_OPS"
+  ],
+  "result": "0",
+  "cost": 1300061,
+  "err": ""
+ },
+ {
+  "prg": "(secp256r1_verify_65 (q . 0x0437a1674f3883b7171a11a20140eee014947b433723cf9f181a18fee4fcf96056103b3ff2318f00cca605e6f361d18ff0d2d6b817b1fa587e414f8bb1ab60d2b9) (q . 0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08) (q . 0xe8de121f4cceca12d97527cc957cca64a4bcfc685cffdee051b38ee81cb22d7e2c187fec82c731018ed2d56f08a4a5cbc40c5bfe9ae18c02295bb65e7f605ffc))",
+  "args": "()",
+  "flags": [
+   "ENABLE_SECP_OPS"
+  ],
+  "result": "0",
+  "cost": 1850061,
+  "err": ""
+ },
+ {
+  "prg": "(secp256k1_verify_64 (q . 0x02888b0c110ef0b4962e3fc6929cbba7a8bb25b4b2c885f55c76365018c909b439) (q . 0x74c2941eb2ebe5aa4f2287a4c5e506a6290c045004058de97a7edf0122548668) (q . 0x1acb7a6e062e78ccd4237b12c22f02b5a8d9b33cb3ba13c35e88e036baa1cbca75253bb9a96ffc48b43196c69c2972d8f965b1baa4e52348d8081cde65e6c018))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 0,
+  "err": "unimplemented operator"
+ },
+ {
+  "prg": "(secp256r1_verify_65 (q . 0x0437a1674f3883b7171a11a20140eee014947b433723cf9f181a18fee4fcf96056103b3ff2318f00cca605e6f361d18ff0d2d6b817b1fa587e414f8bb1ab60d2b9) (q . 0x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08) (q . 0xe8de121f4cceca12d97527cc957cca64a4bcfc685cffdee051b38ee81cb22d7e2c187fec82c731018ed2d56f08a4a5cbc40c5bfe9ae18c02295bb65e7f605ffc))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 0,
+  "err": "unimplemented operator"
+ },
+ {
+  "prg": "(sha256tree (q . 10))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS",
+   "ENABLE_SHA256_TREE"
+  ],
+  "result": "0xc04b5bb1a5b2eb3e9cd4805420dba5a9d133da5b7adeeafb5474c4adae9faa80",
+  "cost": 615,
+  "err": ""
+ },
+ {
+  "prg": "(sha256tree (q . 10))",
+  "args": "()",
+  "flags": [
+   "NO_UNKNOWN_OPS"
+  ],
+  "result": null,
+  "cost": 0,
+  "err": "unimplemented operator"
+ }
+]
