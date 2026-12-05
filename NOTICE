@@ -1,0 +1,10 @@
+go-clvm
+Copyright 2026 synthlike
+
+This product is a Go port of clvm (https://github.com/Chia-Network/clvm) and
+clvm_rs (https://github.com/Chia-Network/clvm_rs), Copyright Chia Network
+Inc., licensed under the Apache License, Version 2.0.
+
+Test fixtures under testdata/clvm and testdata/clvm_rs are copied from those
+projects under the same license; see the LICENSE and SOURCE.md files in each
+directory.
