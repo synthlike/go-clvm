@@ -14,22 +14,6 @@ const (
 	secp256k1VerifyCost Cost = 1300000
 )
 
-// secpArgs extracts the (pubkey msg sig) atoms.
-func secpArgs(a *Allocator, input NodePtr, name string) (pk, msg, sig []byte, err error) {
-	var args [3]NodePtr
-	if err = getArgs(a, input, args[:], name); err != nil {
-		return
-	}
-	if pk, err = atomArg(a, args[0], name+" pubkey"); err != nil {
-		return
-	}
-	if msg, err = atomArg(a, args[1], name+" msg"); err != nil {
-		return
-	}
-	sig, err = atomArg(a, args[2], name+" sig")
-	return
-}
-
 // isSEC1Point reports whether b has the shape of a compressed (33 bytes,
 // 0x02/0x03) or uncompressed (65 bytes, 0x04) SEC1 point. Hybrid (0x06/0x07)
 // and identity encodings are rejected, as by the RustCrypto parsers.
@@ -51,7 +35,12 @@ func OpSecp256k1Verify(a *Allocator, input NodePtr, maxCost Cost, _ Flags) (Redu
 	if err := checkCost(cost, maxCost); err != nil {
 		return Reduction{}, err
 	}
-	pkb, msg, sigb, err := secpArgs(a, input, "secp256k1_verify")
+	// arguments are checked in clvm_rs order: pubkey, digest, signature
+	var args [3]NodePtr
+	if err := getArgs(a, input, args[:], "secp256k1_verify"); err != nil {
+		return Reduction{}, err
+	}
+	pkb, err := atomArg(a, args[0], "secp256k1_verify pubkey")
 	if err != nil {
 		return Reduction{}, err
 	}
@@ -62,8 +51,16 @@ func OpSecp256k1Verify(a *Allocator, input NodePtr, maxCost Cost, _ Flags) (Redu
 	if err != nil {
 		return Reduction{}, errOpArg(input, "secp256k1_verify: pubkey is not valid")
 	}
+	msg, err := atomArg(a, args[1], "secp256k1_verify msg")
+	if err != nil {
+		return Reduction{}, err
+	}
 	if len(msg) != 32 {
 		return Reduction{}, errOpArg(input, "secp256k1_verify: message digest is not 32 bytes")
+	}
+	sigb, err := atomArg(a, args[2], "secp256k1_verify sig")
+	if err != nil {
+		return Reduction{}, err
 	}
 	var r, s secp256k1.ModNScalar
 	if len(sigb) != 64 || r.SetByteSlice(sigb[:32]) || s.SetByteSlice(sigb[32:]) || r.IsZero() || s.IsZero() {
@@ -81,7 +78,11 @@ func OpSecp256r1Verify(a *Allocator, input NodePtr, maxCost Cost, _ Flags) (Redu
 	if err := checkCost(cost, maxCost); err != nil {
 		return Reduction{}, err
 	}
-	pkb, msg, sigb, err := secpArgs(a, input, "secp256r1_verify")
+	var args [3]NodePtr
+	if err := getArgs(a, input, args[:], "secp256r1_verify"); err != nil {
+		return Reduction{}, err
+	}
+	pkb, err := atomArg(a, args[0], "secp256r1_verify pubkey")
 	if err != nil {
 		return Reduction{}, err
 	}
@@ -89,8 +90,16 @@ func OpSecp256r1Verify(a *Allocator, input NodePtr, maxCost Cost, _ Flags) (Redu
 	if !ok {
 		return Reduction{}, errOpArg(input, "secp256r1_verify: pubkey is not valid")
 	}
+	msg, err := atomArg(a, args[1], "secp256r1_verify msg")
+	if err != nil {
+		return Reduction{}, err
+	}
 	if len(msg) != 32 {
 		return Reduction{}, errOpArg(input, "secp256r1_verify: message digest is not 32 bytes")
+	}
+	sigb, err := atomArg(a, args[2], "secp256r1_verify sig")
+	if err != nil {
+		return Reduction{}, err
 	}
 	n := elliptic.P256().Params().N
 	if len(sigb) != 64 {
