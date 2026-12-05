@@ -63,9 +63,10 @@ func treeHashPair(first, rest *[32]byte) [32]byte {
 	return out
 }
 
-// treeHash computes the sha256 tree hash of n. If costed, it charges
-// sha256tree operator costs against maxCost.
-func treeHash(a *Allocator, n NodePtr, costed bool, maxCost Cost, flags Flags) ([32]byte, Cost, error) {
+// treeHashCosted computes the sha256 tree hash of n, charging sha256tree
+// operator costs against maxCost. Like clvm_rs it does not memoize: every
+// visit to a shared subtree is charged.
+func treeHashCosted(a *Allocator, n NodePtr, maxCost Cost, flags Flags) ([32]byte, Cost, error) {
 	perByte := sha256TreeCostPerByte
 	if flags.Has(NewCostModel) {
 		perByte = newSha256TreeCostPerByte
@@ -85,21 +86,17 @@ func treeHash(a *Allocator, n NodePtr, costed bool, maxCost Cost, flags Flags) (
 			continue
 		}
 		if left, right, ok := a.Pair(op); ok {
-			if costed {
-				cost += sha256TreePairCost
-				if err := checkCost(cost, maxCost); err != nil {
-					return [32]byte{}, 0, err
-				}
+			cost += sha256TreePairCost
+			if err := checkCost(cost, maxCost); err != nil {
+				return [32]byte{}, 0, err
 			}
 			ops = append(ops, consOp, left, right)
 			continue
 		}
 		b := a.Atom(op)
-		if costed {
-			cost += Cost(len(b)+1) * perByte // +1 for the prefix byte
-			if err := checkCost(cost, maxCost); err != nil {
-				return [32]byte{}, 0, err
-			}
+		cost += Cost(len(b)+1) * perByte // +1 for the prefix byte
+		if err := checkCost(cost, maxCost); err != nil {
+			return [32]byte{}, 0, err
 		}
 		hashes = append(hashes, treeHashAtom(b))
 	}
@@ -107,10 +104,12 @@ func treeHash(a *Allocator, n NodePtr, costed bool, maxCost Cost, flags Flags) (
 }
 
 // TreeHash returns the sha256 tree hash of n: sha256(1 || atom) for atoms
-// and sha256(2 || hash(first) || hash(rest)) for pairs.
+// and sha256(2 || hash(first) || hash(rest)) for pairs. Shared subtrees are
+// hashed once, so trees with heavy structure sharing stay cheap.
 func TreeHash(a *Allocator, n NodePtr) [32]byte {
-	h, _, _ := treeHash(a, n, false, 0, 0)
-	return h
+	c := &nodeCache{hashes: map[NodePtr][32]byte{}, lengths: map[NodePtr]uint64{}}
+	c.compute(a, n)
+	return c.hashes[n]
 }
 
 // OpSha256Tree implements (sha256tree x).
@@ -119,7 +118,7 @@ func OpSha256Tree(a *Allocator, input NodePtr, maxCost Cost, flags Flags) (Reduc
 	if err := getArgs(a, input, args[:], "sha256tree"); err != nil {
 		return Reduction{}, err
 	}
-	h, cost, err := treeHash(a, args[0], true, maxCost, flags)
+	h, cost, err := treeHashCosted(a, args[0], maxCost, flags)
 	if err != nil {
 		return Reduction{}, err
 	}
