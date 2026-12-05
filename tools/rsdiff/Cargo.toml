@@ -1,0 +1,14 @@
+# Helper for the differential tests in diff_test.go: runs clvm_rs on
+# requests read from stdin. Pinned to the clvm_rs commit the vendored test
+# vectors come from (see testdata/clvm_rs/SOURCE.md).
+[package]
+name = "rsdiff"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+clvmr = { git = "https://github.com/Chia-Network/clvm_rs.git", rev = "6bffae11e26833582447c2378c5c4dbaff48574e" }
+hex = "0.4"
+
+[workspace]
