@@ -27,6 +27,9 @@ var keywords = map[string][]byte{
 type sexpParser struct {
 	s   string
 	pos int
+	// eofCloses lets end of input terminate an open list (used to read the
+	// argument lists of the clvm_rs test vectors, which have no outer parens)
+	eofCloses bool
 }
 
 func (p *sexpParser) skipSpace() {
@@ -125,6 +128,9 @@ func (p *sexpParser) parseList(a *Allocator) (NodePtr, error) {
 	}
 	switch tok {
 	case "":
+		if p.eofCloses {
+			return Nil, nil
+		}
 		return Nil, fmt.Errorf("missing ')'")
 	case ")":
 		return Nil, nil
