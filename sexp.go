@@ -248,3 +248,53 @@ func FormatSExp(a *Allocator, n NodePtr) string {
 	write(n)
 	return sb.String()
 }
+
+// disassemblyKeywords is clvm's KEYWORD_FROM_ATOM table, used by clvm_tools
+// when it prints programs. It stops at softfork, so later operators print as
+// numbers, exactly as brun shows them.
+var disassemblyKeywords = map[string]string{
+	"\x01": "q", "\x02": "a", "\x03": "i", "\x04": "c", "\x05": "f", "\x06": "r", "\x07": "l",
+	"\x08": "x", "\x09": "=", "\x0a": ">s", "\x0b": "sha256", "\x0c": "substr", "\x0d": "strlen",
+	"\x0e": "concat", "\x10": "+", "\x11": "-", "\x12": "*", "\x13": "/", "\x14": "divmod",
+	"\x15": ">", "\x16": "ash", "\x17": "lsh", "\x18": "logand", "\x19": "logior",
+	"\x1a": "logxor", "\x1b": "lognot", "\x1d": "point_add", "\x1e": "pubkey_for_exp",
+	"\x20": "not", "\x21": "any", "\x22": "all", "\x24": "softfork",
+}
+
+// Disassemble renders n like clvm_tools' disassemble: as FormatSExp, but
+// the first element of each list is printed as an operator keyword when it
+// names one.
+func Disassemble(a *Allocator, n NodePtr) string {
+	var sb strings.Builder
+	var write func(n NodePtr, keyword bool)
+	write = func(n NodePtr, keyword bool) {
+		f, r, ok := a.Pair(n)
+		if !ok {
+			b := a.Atom(n)
+			if kw, found := disassemblyKeywords[string(b)]; keyword && found {
+				sb.WriteString(kw)
+			} else {
+				sb.WriteString(formatAtom(b))
+			}
+			return
+		}
+		sb.WriteByte('(')
+		write(f, true)
+		for {
+			f2, r2, ok := a.Pair(r)
+			if !ok {
+				break
+			}
+			sb.WriteByte(' ')
+			write(f2, false)
+			r = r2
+		}
+		if a.AtomLen(r) != 0 {
+			sb.WriteString(" . ")
+			write(r, false)
+		}
+		sb.WriteByte(')')
+	}
+	write(n, false)
+	return sb.String()
+}
