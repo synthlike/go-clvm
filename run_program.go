@@ -329,7 +329,7 @@ func (c *runContext) run(program, env NodePtr, maxCost Cost, timeout time.Durati
 
 	cost, err := c.evalPair(program, env)
 	if err != nil {
-		return Reduction{}, err
+		return Reduction{Cost: cost}, err
 	}
 	for {
 		// inside a softfork guard, its expected cost is the effective limit
@@ -339,11 +339,11 @@ func (c *runContext) run(program, env NodePtr, maxCost Cost, timeout time.Durati
 			effectiveMax = c.softforkStack[n-1].expectedCost
 		}
 		if cost > effectiveMax {
-			return Reduction{}, ErrCostExceeded
+			return Reduction{Cost: cost}, ErrCostExceeded
 		}
 		if timeout > 0 && cost >= nextTimeoutCheck {
 			if time.Since(start) > timeout {
-				return Reduction{}, ErrTimeout
+				return Reduction{Cost: cost}, ErrTimeout
 			}
 			nextTimeoutCheck = cost + timeoutCheckInterval
 		}
@@ -365,7 +365,7 @@ func (c *runContext) run(program, env NodePtr, maxCost Cost, timeout time.Durati
 			delta, err = c.swapEvalOp()
 		}
 		if err != nil {
-			return Reduction{}, err
+			return Reduction{Cost: cost}, err
 		}
 		cost += delta
 	}
@@ -380,6 +380,11 @@ func (c *runContext) run(program, env NodePtr, maxCost Cost, timeout time.Durati
 // RunProgram evaluates program with env as its environment (argument tree),
 // failing with ErrCostExceeded if the cost would exceed maxCost. A maxCost of
 // 0 means unlimited.
+//
+// When it fails, the Reduction's Cost is the cost of the operations that
+// completed before the failure, not counting the one that failed, and its
+// Node is unset. clvm_rs reports no cost for a failure; this is for tools
+// that profile programs that raise.
 func RunProgram(a *Allocator, dialect Dialect, program, env NodePtr, maxCost Cost) (Reduction, error) {
 	c := &runContext{a: a, dialect: dialect}
 	return c.run(program, env, maxCost, 0)

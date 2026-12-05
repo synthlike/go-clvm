@@ -102,3 +102,32 @@ func runCase(t *testing.T, prgText, argsText string, flags Flags, result *string
 		t.Errorf("%s: with max cost %d: got %v, want cost exceeded", prgText, cost-1, err)
 	}
 }
+
+// TestFailureCost checks that a failed run reports the cost of what ran
+// before the failure: a raise after a sum costs what the sum costs, and
+// running out of cost reports at least the limit.
+func TestFailureCost(t *testing.T) {
+	a := NewAllocator()
+	d := NewChiaDialect(0)
+	sum, err := RunProgram(a, d, mustParse(t, a, "(+ (q . 2) (q . 3))"), Nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// (x (+ (q . 2) (q . 3))): the sum runs, then x fails
+	r, err := RunProgram(a, d, mustParse(t, a, "(x (+ (q . 2) (q . 3)))"), Nil, 0)
+	var ee *EvalErr
+	if !errors.As(err, &ee) || ee.Kind != KindRaise {
+		t.Fatalf("error %v, want a raise", err)
+	}
+	if r.Cost <= sum.Cost {
+		t.Errorf("raise cost %d, want more than the sum's %d", r.Cost, sum.Cost)
+	}
+	bare, err := RunProgram(a, d, mustParse(t, a, "(x)"), Nil, 0)
+	if err == nil || bare.Cost >= r.Cost {
+		t.Errorf("(x): cost %d, error %v; want less than %d", bare.Cost, err, r.Cost)
+	}
+	limited, err := RunProgram(a, d, mustParse(t, a, "(+ (q . 2) (q . 3))"), Nil, sum.Cost-1)
+	if !errors.Is(err, ErrCostExceeded) || limited.Cost < sum.Cost-1 {
+		t.Errorf("limited: cost %d, error %v", limited.Cost, err)
+	}
+}

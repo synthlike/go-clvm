@@ -34,7 +34,7 @@ The main entry points:
 
 | Area | API |
 | --- | --- |
-| Running | `RunProgram`, `RunProgramWithTimeout`, `NewChiaDialect(flags)`; `maxCost` 0 means no limit |
+| Running | `RunProgram`, `RunProgramWithTimeout`, `NewChiaDialect(flags)`; `maxCost` 0 means no limit; a failed run still reports the cost spent before it failed |
 | Flags | `Flags` constants mirroring clvm_rs `ClvmFlags` (`NoUnknownOps`, `NewCostModel`, `EnableSecpOps`, …) and `MempoolMode` |
 | Nodes | `Allocator` (`NewAtom`, `NewPair`, `NewNumber`, `Atom`, `Pair`, `Number`, checkpoints) |
 | Bytes | `NodeFromBytes`, `NodeFromBytesBackrefs`, `NodeToBytes`, `NodeToBytesBackrefs`, `SerializedLength` |
