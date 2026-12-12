@@ -1,6 +1,7 @@
 package clvm
 
 import (
+	"bytes"
 	"math"
 	"math/big"
 )
@@ -84,11 +85,14 @@ func NewAllocator() *Allocator { return NewLimitedAllocator(defaultHeapSize) }
 // NewLimitedAllocator returns an allocator whose heap may not grow beyond
 // heapLimit bytes.
 func NewLimitedAllocator(heapLimit int) *Allocator {
+	if heapLimit < 0 {
+		panic("clvm: negative heap limit")
+	}
 	if heapLimit > defaultHeapSize {
 		panic("clvm: heap limit above 4 GiB")
 	}
 	return &Allocator{
-		u8:        make([]byte, 0, 1024*1024),
+		u8:        make([]byte, 0, min(heapLimit, 4096)),
 		pairs:     make([]intPair, 0, 256),
 		atoms:     make([]atomBuf, 0, 256),
 		heapLimit: heapLimit,
@@ -344,6 +348,9 @@ func (a *Allocator) NewSubstr(node NodePtr, start, end uint32) (NodePtr, error) 
 			return newNodePtr(SmallAtom, v), nil
 		}
 		s := len(a.u8)
+		if s+a.ghostHeap+len(sub) > a.heapLimit {
+			return Nil, ErrOutOfMemory
+		}
 		a.u8 = append(a.u8, sub...)
 		idx := len(a.atoms)
 		a.atoms = append(a.atoms, atomBuf{uint32(s), uint32(len(a.u8))})
@@ -355,6 +362,9 @@ func (a *Allocator) NewSubstr(node NodePtr, start, end uint32) (NodePtr, error) 
 // NewConcat allocates the concatenation of nodes, whose atom lengths must
 // add up to newSize.
 func (a *Allocator) NewConcat(newSize int, nodes []NodePtr) (NodePtr, error) {
+	if newSize < 0 {
+		return Nil, errInternal(Nil, "concat passed invalid new_size")
+	}
 	if err := a.checkAtomLimit(); err != nil {
 		return Nil, err
 	}
@@ -371,6 +381,9 @@ func (a *Allocator) NewConcat(newSize int, nodes []NodePtr) (NodePtr, error) {
 		return Nil, nil
 	}
 	if len(nodes) == 1 {
+		if nodes[0].IsPair() {
+			return Nil, errInternal(nodes[0], "concat expected atom, got pair")
+		}
 		if a.AtomLen(nodes[0]) != newSize {
 			return Nil, errInternal(Nil, "concat passed invalid new_size")
 		}
@@ -396,6 +409,10 @@ func (a *Allocator) NewConcat(newSize int, nodes []NodePtr) (NodePtr, error) {
 			counter += l
 		default:
 			b := smallAtomBytes(n.index())
+			if counter+len(b) > newSize {
+				a.u8 = a.u8[:start]
+				return Nil, errInternal(n, "concat passed invalid new_size")
+			}
 			a.u8 = append(a.u8, b...)
 			counter += len(b)
 		}
@@ -443,7 +460,7 @@ func (a *Allocator) AtomEq(lhs, rhs NodePtr) bool {
 	if lhs.Type() == SmallAtom && rhs.Type() == SmallAtom {
 		return lhs == rhs
 	}
-	return string(a.Atom(lhs)) == string(a.Atom(rhs))
+	return bytes.Equal(a.Atom(lhs), a.Atom(rhs))
 }
 
 // SmallNumber returns the value of n if it is an atom canonically encoding an
