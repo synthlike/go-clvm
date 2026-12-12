@@ -1,11 +1,11 @@
 package clvm
 
 import (
+	"bytes"
 	"encoding/hex"
 	"fmt"
 	"math/big"
 	"strings"
-	"unicode"
 )
 
 // keywords maps operator names to opcodes for the textual syntax.
@@ -32,6 +32,10 @@ type sexpParser struct {
 	eofCloses bool
 }
 
+func isSpace(c byte) bool {
+	return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f'
+}
+
 func (p *sexpParser) skipSpace() {
 	for p.pos < len(p.s) {
 		c := p.s[p.pos]
@@ -41,7 +45,7 @@ func (p *sexpParser) skipSpace() {
 			}
 			continue
 		}
-		if !unicode.IsSpace(rune(c)) {
+		if !isSpace(c) {
 			return
 		}
 		p.pos++
@@ -70,7 +74,7 @@ func (p *sexpParser) token() (string, error) {
 	}
 	for p.pos < len(p.s) {
 		c := p.s[p.pos]
-		if unicode.IsSpace(rune(c)) || c == '(' || c == ')' {
+		if isSpace(c) || c == '(' || c == ')' || c == ';' || c == '"' || c == '\'' {
 			break
 		}
 		p.pos++
@@ -104,71 +108,139 @@ func atomBytes(tok string) ([]byte, error) {
 	return []byte(tok), nil
 }
 
-func (p *sexpParser) parseExp(a *Allocator, tok string) (NodePtr, error) {
-	switch tok {
-	case "":
-		return Nil, fmt.Errorf("unexpected end of input")
-	case ")":
-		return Nil, fmt.Errorf("unexpected ')' at offset %d", p.pos-1)
-	case "(":
-		return p.parseList(a)
+type listState uint8
+
+const (
+	listElems listState = iota
+	listDottedTail
+	listDottedClose
+)
+
+type listFrame struct {
+	elems []NodePtr
+	tail  NodePtr
+	state listState
+}
+
+func (p *sexpParser) parse(a *Allocator, inList bool) (NodePtr, error) {
+	var stack []listFrame
+	if inList {
+		stack = []listFrame{{}}
 	}
-	b, err := atomBytes(tok)
-	if err != nil {
-		return Nil, err
+	deliver := func(node NodePtr) (NodePtr, bool) {
+		if len(stack) == 0 {
+			return node, true
+		}
+		top := &stack[len(stack)-1]
+		if top.state == listDottedTail {
+			top.tail = node
+			top.state = listDottedClose
+		} else {
+			top.elems = append(top.elems, node)
+		}
+		return Nil, false
 	}
-	return a.NewAtom(b)
+	closeFrame := func(tail NodePtr) (NodePtr, bool, error) {
+		top := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		node := tail
+		for i := len(top.elems) - 1; i >= 0; i-- {
+			var err error
+			node, err = a.NewPair(top.elems[i], node)
+			if err != nil {
+				return Nil, false, err
+			}
+		}
+		res, done := deliver(node)
+		return res, done, nil
+	}
+	for {
+		tok, err := p.token()
+		if err != nil {
+			return Nil, err
+		}
+		if len(stack) == 0 {
+			switch tok {
+			case "":
+				return Nil, fmt.Errorf("unexpected end of input")
+			case ")":
+				return Nil, fmt.Errorf("unexpected ')' at offset %d", p.pos-1)
+			case "(":
+				stack = append(stack, listFrame{})
+				continue
+			}
+			b, err := atomBytes(tok)
+			if err != nil {
+				return Nil, err
+			}
+			return a.NewAtom(b)
+		}
+		top := &stack[len(stack)-1]
+		switch top.state {
+		case listDottedClose:
+			if tok != ")" {
+				return Nil, fmt.Errorf("expected ')' after dotted tail")
+			}
+			if res, done, err := closeFrame(top.tail); err != nil || done {
+				return res, err
+			}
+		case listDottedTail:
+			switch tok {
+			case "":
+				return Nil, fmt.Errorf("unexpected end of input")
+			case ")":
+				return Nil, fmt.Errorf("unexpected ')' at offset %d", p.pos-1)
+			case "(":
+				stack = append(stack, listFrame{})
+				continue
+			}
+			b, err := atomBytes(tok)
+			if err != nil {
+				return Nil, err
+			}
+			node, err := a.NewAtom(b)
+			if err != nil {
+				return Nil, err
+			}
+			top.tail = node
+			top.state = listDottedClose
+		default: // listElems
+			switch tok {
+			case "":
+				if p.eofCloses && len(stack) == 1 {
+					res, _, err := closeFrame(Nil)
+					return res, err
+				}
+				return Nil, fmt.Errorf("missing ')'")
+			case ")":
+				if res, done, err := closeFrame(Nil); err != nil || done {
+					return res, err
+				}
+			case ".":
+				if len(top.elems) == 0 {
+					return Nil, fmt.Errorf("unexpected '.' at offset %d", p.pos-1)
+				}
+				top.state = listDottedTail
+			case "(":
+				stack = append(stack, listFrame{})
+			default:
+				b, err := atomBytes(tok)
+				if err != nil {
+					return Nil, err
+				}
+				node, err := a.NewAtom(b)
+				if err != nil {
+					return Nil, err
+				}
+				top.elems = append(top.elems, node)
+			}
+		}
+	}
 }
 
 // parseList parses list elements after "(" up to and including ")".
 func (p *sexpParser) parseList(a *Allocator) (NodePtr, error) {
-	tok, err := p.token()
-	if err != nil {
-		return Nil, err
-	}
-	switch tok {
-	case "":
-		if p.eofCloses {
-			return Nil, nil
-		}
-		return Nil, fmt.Errorf("missing ')'")
-	case ")":
-		return Nil, nil
-	case ".":
-		return Nil, fmt.Errorf("unexpected '.' at offset %d", p.pos-1)
-	}
-	head, err := p.parseExp(a, tok)
-	if err != nil {
-		return Nil, err
-	}
-	// peek for a dotted tail
-	save := p.pos
-	next, err := p.token()
-	if err != nil {
-		return Nil, err
-	}
-	var tail NodePtr
-	if next == "." {
-		t, err := p.token()
-		if err != nil {
-			return Nil, err
-		}
-		if tail, err = p.parseExp(a, t); err != nil {
-			return Nil, err
-		}
-		if t, err = p.token(); err != nil {
-			return Nil, err
-		}
-		if t != ")" {
-			return Nil, fmt.Errorf("expected ')' after dotted tail")
-		}
-	} else {
-		p.pos = save
-		if tail, err = p.parseList(a); err != nil {
-			return Nil, err
-		}
-	}
-	return a.NewPair(head, tail)
+	return p.parse(a, true)
 }
 
 // ParseSExp parses the textual syntax used by clvm_tools and the clvm_rs
@@ -178,15 +250,12 @@ func (p *sexpParser) parseList(a *Allocator) (NodePtr, error) {
 // holding their own bytes.
 func ParseSExp(a *Allocator, s string) (NodePtr, error) {
 	p := &sexpParser{s: s}
+	n, err := p.parse(a, false)
+	if err != nil {
+		return Nil, err
+	}
 	tok, err := p.token()
 	if err != nil {
-		return Nil, err
-	}
-	n, err := p.parseExp(a, tok)
-	if err != nil {
-		return Nil, err
-	}
-	if tok, err = p.token(); err != nil {
 		return Nil, err
 	}
 	if tok != "" {
@@ -210,43 +279,61 @@ func formatAtom(b []byte) string {
 		return "()"
 	case len(b) > 2 && isPrintable(b):
 		return `"` + string(b) + `"`
-	case len(b) <= 2 && string(NumberToBytes(NumberFromBytes(b))) == string(b):
-		return NumberFromBytes(b).String()
+	case len(b) <= 2:
+		if n := NumberFromBytes(b); bytes.Equal(NumberToBytes(n), b) {
+			return n.String()
+		}
 	}
 	return "0x" + hex.EncodeToString(b)
+}
+
+type fmtItem struct {
+	node    NodePtr
+	rest    bool
+	keyword bool
+}
+
+func formatSExp(a *Allocator, root NodePtr, useKeywords bool) string {
+	var sb strings.Builder
+	stack := []fmtItem{{node: root}}
+	for len(stack) > 0 {
+		it := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if it.rest {
+			if f, r, ok := a.Pair(it.node); ok {
+				sb.WriteByte(' ')
+				stack = append(stack, fmtItem{node: r, rest: true}, fmtItem{node: f})
+				continue
+			}
+			if a.AtomLen(it.node) != 0 {
+				sb.WriteString(" . ")
+				sb.WriteString(formatAtom(a.Atom(it.node)))
+			}
+			sb.WriteByte(')')
+			continue
+		}
+		if f, r, ok := a.Pair(it.node); ok {
+			sb.WriteByte('(')
+			stack = append(stack, fmtItem{node: r, rest: true}, fmtItem{node: f, keyword: useKeywords})
+			continue
+		}
+		b := a.Atom(it.node)
+		if it.keyword {
+			if kw, found := disassemblyKeywords[string(b)]; found {
+				sb.WriteString(kw)
+				continue
+			}
+		}
+		sb.WriteString(formatAtom(b))
+	}
+	return sb.String()
 }
 
 // FormatSExp renders n in the textual syntax. Atoms print as integers when
 // short and canonical, as quoted strings when printable, and as hex
 // otherwise; operators are not converted back to keywords.
 func FormatSExp(a *Allocator, n NodePtr) string {
-	var sb strings.Builder
-	var write func(NodePtr)
-	write = func(n NodePtr) {
-		f, r, ok := a.Pair(n)
-		if !ok {
-			sb.WriteString(formatAtom(a.Atom(n)))
-			return
-		}
-		sb.WriteByte('(')
-		write(f)
-		for {
-			f2, r2, ok := a.Pair(r)
-			if !ok {
-				break
-			}
-			sb.WriteByte(' ')
-			write(f2)
-			r = r2
-		}
-		if a.AtomLen(r) != 0 {
-			sb.WriteString(" . ")
-			write(r)
-		}
-		sb.WriteByte(')')
-	}
-	write(n)
-	return sb.String()
+	return formatSExp(a, n, false)
 }
 
 // disassemblyKeywords is clvm's KEYWORD_FROM_ATOM table, used by clvm_tools
@@ -265,36 +352,5 @@ var disassemblyKeywords = map[string]string{
 // the first element of each list is printed as an operator keyword when it
 // names one.
 func Disassemble(a *Allocator, n NodePtr) string {
-	var sb strings.Builder
-	var write func(n NodePtr, keyword bool)
-	write = func(n NodePtr, keyword bool) {
-		f, r, ok := a.Pair(n)
-		if !ok {
-			b := a.Atom(n)
-			if kw, found := disassemblyKeywords[string(b)]; keyword && found {
-				sb.WriteString(kw)
-			} else {
-				sb.WriteString(formatAtom(b))
-			}
-			return
-		}
-		sb.WriteByte('(')
-		write(f, true)
-		for {
-			f2, r2, ok := a.Pair(r)
-			if !ok {
-				break
-			}
-			sb.WriteByte(' ')
-			write(f2, false)
-			r = r2
-		}
-		if a.AtomLen(r) != 0 {
-			sb.WriteString(" . ")
-			write(r, false)
-		}
-		sb.WriteByte(')')
-	}
-	write(n, false)
-	return sb.String()
+	return formatSExp(a, n, true)
 }
