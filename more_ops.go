@@ -111,13 +111,34 @@ func newDivCost(l0, l1 int) (Cost, error) {
 
 func modpowCost(bsize, esize, msize int, newModel bool) (Cost, error) {
 	cost := modpowBaseCost
-	if !newModel {
-		cost += Cost(bsize) * modpowCostPerByteBaseValue
-		cost += Cost(esize*esize) * modpowCostPerByteExponent
-		cost += Cost(msize*msize) * modpowCostPerByteMod
-		return cost, nil
-	}
 	b, e, m := Cost(bsize), Cost(esize), Cost(msize)
+	if !newModel {
+		t, err := mulC(b, modpowCostPerByteBaseValue)
+		if err != nil {
+			return 0, err
+		}
+		if cost, err = addC(cost, t); err != nil {
+			return 0, err
+		}
+		e2, err := mulC(e, e)
+		if err != nil {
+			return 0, err
+		}
+		if t, err = mulC(e2, modpowCostPerByteExponent); err != nil {
+			return 0, err
+		}
+		if cost, err = addC(cost, t); err != nil {
+			return 0, err
+		}
+		m2, err := mulC(m, m)
+		if err != nil {
+			return 0, err
+		}
+		if t, err = mulC(m2, modpowCostPerByteMod); err != nil {
+			return 0, err
+		}
+		return addC(cost, t)
+	}
 	t, err := mulC(b+m, newModpowCostPerByte)
 	if err != nil {
 		return 0, err

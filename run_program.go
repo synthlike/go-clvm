@@ -312,6 +312,7 @@ func (c *runContext) exitGuard(currentCost Cost) (Cost, error) {
 }
 
 func (c *runContext) run(program, env NodePtr, maxCost Cost, timeout time.Duration) (Reduction, error) {
+	defer c.a.clearValidationCaches()
 	// maxCost is always in effect; it also prevents the cost from wrapping
 	if maxCost == 0 {
 		maxCost = math.MaxUint64
@@ -369,7 +370,6 @@ func (c *runContext) run(program, env NodePtr, maxCost Cost, timeout time.Durati
 		}
 		cost += delta
 	}
-	c.a.clearValidationCaches()
 	result, err := c.pop()
 	if err != nil {
 		return Reduction{}, err
@@ -381,10 +381,11 @@ func (c *runContext) run(program, env NodePtr, maxCost Cost, timeout time.Durati
 // failing with ErrCostExceeded if the cost would exceed maxCost. A maxCost of
 // 0 means unlimited.
 //
-// When it fails, the Reduction's Cost is the cost of the operations that
-// completed before the failure, not counting the one that failed, and its
-// Node is unset. clvm_rs reports no cost for a failure; this is for tools
-// that profile programs that raise.
+// When it fails, the Reduction's Cost is the cost accumulated up to the
+// failure (excluding an operator that returned an error itself, and including
+// an operation whose cost pushed the total over maxCost), with Node unset.
+// clvm_rs reports no cost for a failure; this is for tools that profile
+// programs that raise.
 func RunProgram(a *Allocator, dialect Dialect, program, env NodePtr, maxCost Cost) (Reduction, error) {
 	c := &runContext{a: a, dialect: dialect}
 	return c.run(program, env, maxCost, 0)

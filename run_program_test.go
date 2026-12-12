@@ -131,3 +131,26 @@ func TestFailureCost(t *testing.T) {
 		t.Errorf("limited: cost %d, error %v", limited.Cost, err)
 	}
 }
+
+func TestValidationCachesClearedOnError(t *testing.T) {
+	a := NewAllocator()
+	d := NewChiaDialect(0)
+	// pubkey_for_exp populates validatedG1, then x raises an error
+	prg := mustParse(t, a, "(x (pubkey_for_exp (q . 1)))")
+	if _, err := RunProgram(a, d, prg, Nil, 0); !errors.Is(err, ErrRaise) {
+		t.Fatalf("got %v, want ErrRaise", err)
+	}
+	if a.validatedG1 != nil || a.validatedG2 != nil {
+		t.Errorf("validation caches not cleared after error: g1=%d g2=%d", len(a.validatedG1), len(a.validatedG2))
+	}
+}
+
+func TestModpowCostOverflow(t *testing.T) {
+	// 3.1 GiB fits in the 4 GiB heap; squaring it in signed int would overflow.
+	if _, err := modpowCost(1, 3_100_000_000, 1, false); !errors.Is(err, ErrCostExceeded) {
+		t.Errorf("old model large exponent: got %v, want ErrCostExceeded", err)
+	}
+	if _, err := modpowCost(1, 1, 1_000_000_000, false); !errors.Is(err, ErrCostExceeded) {
+		t.Errorf("old model large modulus: got %v, want ErrCostExceeded", err)
+	}
+}
